@@ -14,7 +14,7 @@ set -e # Exit early if any commands fail
 # - Edit .codecrafters/compile.sh to change how your program compiles remotely
 (
   cd "$(dirname "$0")" # Ensure compile steps are run within the repository directory
-  cargo build --release --target-dir=/tmp/codecrafters-build-redis-rust --manifest-path Cargo.toml
+  cargo build --target-dir=/tmp/codecrafters-build-redis-rust --manifest-path Cargo.toml
 )
 
 # Copied from .codecrafters/run.sh
