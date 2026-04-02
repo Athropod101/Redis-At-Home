@@ -9,9 +9,12 @@ use std::{
 };
 
 mod resp;
+use resp::*;
 
-const BUFF: [u8; 512] = [0; 512];
+mod commands;
+use commands::*;
 
+const BUFF: usize = 512;
 fn main() {
     // Let me use a custom number outside of codecrafters submissions!!!
     let port: u16 = {
@@ -29,14 +32,22 @@ fn main() {
         let _request = thread::spawn(|| match stream {
             Ok(mut stream) => {
                 println!("Connection established.");
+                let mut byte_stream: [u8; BUFF] = [0; BUFF];
                 loop {
-                    let byte_count = stream.read(&mut BUFF).unwrap();
+                    let byte_count = stream.read(&mut byte_stream).unwrap();
                     if byte_count == 0 {
                         println!("Client disconnected.");
                         break;
                     }
-                    println!("Received {} Bytes", byte_count);
-                    stream.write_all(b"+PONG\r\n").unwrap();
+
+                    let command = parse_cli(&str::from_utf8(&byte_stream).unwrap());
+                    if command.is_none() {
+                        println!("Caught none");
+                    } else {
+                        println!("Caught something");
+                        let response = execute_command(command.unwrap());
+                        stream.write_all(response.as_bytes()).unwrap();
+                    }
                 }
             }
             Err(e) => {
