@@ -8,6 +8,8 @@ use std::{
     thread,
 };
 
+mod resp;
+
 const BUFF: [u8; 512] = [0; 512];
 
 fn main() {
@@ -29,7 +31,7 @@ fn main() {
                 println!("Connection established.");
                 loop {
                     let byte_count = stream.read(&mut BUFF).unwrap();
-                    if byte_count == 1 {
+                    if byte_count == 0 {
                         println!("Client disconnected.");
                         break;
                     }
