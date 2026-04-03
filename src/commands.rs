@@ -19,7 +19,7 @@ fn callout(mut cmd: Commands) -> String {
     match cmd.len {
         1 => {
             if name.to_uppercase() == "PING" {
-                PKG::wrap("PONG", BULK)
+                PKG::wrap("PONG", SIMPLE)
             } else {
                 PKG::wrap("ECHO usage: ECHO <message>", BULK)
             }
