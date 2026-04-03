@@ -1,5 +1,4 @@
 #![allow(unused_imports)]
-#![allow(const_item_mutation)]
 
 use std::{
     collections::HashMap,
@@ -15,13 +14,17 @@ use resp::*;
 mod commands;
 use commands::*;
 
+mod vault;
+use vault::*;
+
 const BUFF: usize = 512;
+const MYPORT: u16 = 1225;
 fn main() {
     // Let me use a custom number outside of codecrafters submissions!!!
     let port: u16 = {
         let args: Vec<String> = env::args().collect();
         if (args.len() > 1) && (args[1] == "Local") {
-            1225
+            MYPORT
         } else {
             6379
         }
@@ -33,7 +36,7 @@ fn main() {
             Ok(mut stream) => {
                 println!("Connection established.");
                 let mut byte_stream: [u8; BUFF] = [0; BUFF];
-                let mut vault: HashMap<String, String> = HashMap::new();
+                let mut vault = Vault::new();
                 loop {
                     let byte_count = stream.read(&mut byte_stream).unwrap();
                     if byte_count == 0 {

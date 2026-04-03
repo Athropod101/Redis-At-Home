@@ -1,11 +1,12 @@
 use super::resp::*;
-use std::collections::HashMap;
+use super::vault::*;
+use std::{collections::HashMap, time::Duration};
 
 const BULK: PKG = PKG::BULK;
 const SIMPLE: PKG = PKG::SIMPLE;
 const NULL: PKG = PKG::NULL;
 
-pub fn execute_command(cmd: Commands, vault: &mut HashMap<String, String>) -> String {
+pub fn execute_command(cmd: Commands, vault: &mut Vault) -> String {
     match cmd.list[0].to_uppercase().as_str() {
         "PING" | "ECHO" => callout(cmd),
         "SET" => set(cmd, vault),
@@ -37,16 +38,44 @@ fn callout(mut cmd: Commands) -> String {
     }
 }
 
-fn set(cmd: Commands, vault: &mut HashMap<String, String>) -> String {
-    if cmd.len == 3 {
-        vault.insert(cmd.list[1].to_string(), cmd.list[2].to_string());
-        PKG::wrap("OK", SIMPLE)
-    } else {
-        PKG::wrap("SET usage: SET <key> <value>", BULK)
+fn set(cmd: Commands, vault: &mut Vault) -> String {
+    let success: String = PKG::wrap("OK", SIMPLE);
+    let failure: String = PKG::wrap(
+        "SET usage: SET <key> <value> [EX seconds | PX miliseconds]",
+        BULK,
+    );
+
+    match cmd.len {
+        3 => {
+            vault.set(cmd.list[1].to_string(), cmd.list[2].to_string());
+            success
+        }
+        5 => {
+            let exp;
+            let key = cmd.list[1].to_string();
+            let value = cmd.list[2].to_string();
+            match cmd.list.last().unwrap().parse::<u64>() {
+                Ok(value) => exp = value,
+                Err(_) => return failure,
+            }
+
+            match &cmd.list[3].to_uppercase()[..] {
+                "EX" => {
+                    vault.set_exp(key, value, Duration::from_secs(exp));
+                    success
+                }
+                "PX" => {
+                    vault.set_exp(key, value, Duration::from_millis(exp));
+                    success
+                }
+                _ => failure,
+            }
+        }
+        _ => failure,
     }
 }
 
-fn get(cmd: Commands, vault: &mut HashMap<String, String>) -> String {
+fn get(cmd: Commands, vault: &mut Vault) -> String {
     if cmd.len == 2 {
         let search = cmd.list.last().unwrap();
         match vault.get(search) {
@@ -62,8 +91,8 @@ fn get(cmd: Commands, vault: &mut HashMap<String, String>) -> String {
 mod set_tests {
     use super::*;
 
-    fn setup(i: usize) -> (Commands, HashMap<String, String>) {
-        let vault: HashMap<String, String> = HashMap::new();
+    fn setup(i: usize) -> (Commands, Vault) {
+        let vault = Vault::new();
         let cmd = {
             match i {
                 1 => Commands::new(vec![
@@ -98,21 +127,21 @@ mod get_tests {
 
     use super::*;
 
-    fn setup(i: usize) -> (Commands, HashMap<String, String>) {
+    fn setup(i: usize) -> (Commands, Vault) {
         let cmd: Commands = {
             match i {
                 1 => Commands::new(vec!["GET".to_string(), "key".to_string()]),
                 _ => Commands::new(vec!["GET".to_string()]),
             }
         };
-        let vault: HashMap<String, String> = HashMap::new();
+        let vault = Vault::new();
         (cmd, vault)
     }
 
     #[test]
     fn existing_key() {
         let (cmd, mut vault) = setup(1);
-        vault.insert("key".to_string(), "value".to_string());
+        vault.set("key".to_string(), "value".to_string());
         let result = execute_command(cmd, &mut vault);
         assert_eq!(result, PKG::wrap("value", BULK));
     }
