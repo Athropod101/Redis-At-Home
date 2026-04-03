@@ -14,9 +14,23 @@ impl Commands {
     }
 }
 
-#[inline]
-pub fn package(package: &str) -> String {
-    format!("${}\r\n{}\r\n", package.len(), package)
+pub enum PKG {
+    BULK,
+    SIMPLE,
+    NULL,
+}
+
+impl PKG {
+    pub fn wrap(package: &str, style: PKG) -> String {
+        let fmt = {
+            match style {
+                PKG::BULK => format!("${}\r\n", package.len()),
+                PKG::SIMPLE => "+".to_string(),
+                PKG::NULL => return "$-1\r\n".to_string(),
+            }
+        };
+        format!("{}{}\r\n", fmt, package)
+    }
 }
 
 const DELIM_LENGTH: usize = 2; // "\r\n"

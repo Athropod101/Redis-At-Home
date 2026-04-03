@@ -2,6 +2,7 @@
 #![allow(const_item_mutation)]
 
 use std::{
+    collections::HashMap,
     env,
     io::{Read, Write},
     net::TcpListener,
@@ -27,12 +28,12 @@ fn main() {
     };
 
     let listener = TcpListener::bind(format!("localhost:{}", port)).unwrap();
-
     for stream in listener.incoming() {
-        let _request = thread::spawn(|| match stream {
+        let _request = thread::spawn(move || match stream {
             Ok(mut stream) => {
                 println!("Connection established.");
                 let mut byte_stream: [u8; BUFF] = [0; BUFF];
+                let mut vault: HashMap<String, String> = HashMap::new();
                 loop {
                     let byte_count = stream.read(&mut byte_stream).unwrap();
                     if byte_count == 0 {
@@ -45,7 +46,7 @@ fn main() {
                         println!("Caught none");
                     } else {
                         println!("Caught something");
-                        let response = execute_command(command.unwrap());
+                        let response = execute_command(command.unwrap(), &mut vault);
                         stream.write_all(response.as_bytes()).unwrap();
                     }
                 }
