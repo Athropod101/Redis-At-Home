@@ -63,7 +63,7 @@ mod set_tests {
     use super::*;
 
     fn setup(i: usize) -> (Commands, HashMap<String, String>) {
-        let mut vault: HashMap<String, String> = HashMap::new();
+        let vault: HashMap<String, String> = HashMap::new();
         let cmd = {
             match i {
                 1 => Commands::new(vec![
