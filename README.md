@@ -1,34 +1,11 @@
-[![progress-banner](https://backend.codecrafters.io/progress/redis/aeec0a39-075b-4900-961d-4c5b97f6b20e)](https://app.codecrafters.io/users/codecrafters-bot?r=2qF)
+# Redis At Home
+A minimalist Redis server built in Rust as a hobby project to learn about Rust, TCP connections, servers, and RAM-databases.
 
-This is a starting point for Rust solutions to the
-["Build Your Own Redis" Challenge](https://codecrafters.io/challenges/redis).
+# Usage
+Redis At Home provides the PING and ECHO commands as well as GET and SET with expiration timers. The database does not actually synchronize accross connections, because I couldn't figure out Rust's arc-mutex locks for sharing ownership between threads at the time.
 
-In this challenge, you'll build a toy Redis clone that's capable of handling
-basic commands like `PING`, `SET` and `GET`. Along the way we'll learn about
-event loops, the Redis protocol and more.
+# Comments
+I build this server over the course of 4 days (just like SamShell!) and learned a bunch about Rust! I really like the language, even if I hate working with strings on it at times. Contrasting it with C and C++, I can see a lot of the wisdom that went into the language and build system design; I can tell the frustrations are generally worth it. I have a long ways to go with Rust, but I plan on mastering it all the way down to unsafe low level drivers development! Just like SamShell, this repository is a display of my skills with Rust rather than a useful resource; a proper license will be implemented if it ever grows into anything beyond that.
 
-**Note**: If you're viewing this repo on GitHub, head over to
-[codecrafters.io](https://codecrafters.io) to try the challenge.
-
-# Passing the first stage
-
-The entry point for your Redis implementation is in `src/main.rs`. Study and
-uncomment the relevant code, and push your changes to pass the first stage:
-
-```sh
-git commit -am "pass 1st stage" # any msg
-git push origin master
-```
-
-That's all!
-
-# Stage 2 & beyond
-
-Note: This section is for stages 2 and beyond.
-
-1. Ensure you have `cargo (1.93)` installed locally
-1. Run `./your_program.sh` to run your Redis server, which is implemented in
-   `src/main.rs`. This command compiles your Rust project, so it might be slow
-   the first time you run it. Subsequent runs will be fast.
-1. Commit your changes and run `git push origin master` to submit your solution
-   to CodeCrafters. Test output will be streamed to your terminal.
+# License
+Copyright (c) 2026. Gabriel Diaz. All rights reserved. No license has been granted yet. Future versions may be released under different terms.
